@@ -6,7 +6,7 @@ Source for [chunma.xyz](https://chunma.xyz), a personal website for stories, pub
 
 - Animated archive map in black, lavender, mint and yellow, inspired by lainarchive.com. Three map levels, a searchable index, side panels, keyboard navigation and a pause-motion control. Existing library, terminal and public integrations are preserved.
 - Browser-only terminal: `help`, `about`, `projects [query]`, `anime`, `manga`, `novels`, `links`, and `status`.
-- Novel library and browser-local anime/manga imports.
+- Novel library, automatic public AniList lists, and browser-local anime/manga XML imports. Private or unavailable lists retain their connected profile links and offer a retry. MyAnimeList is a profile link and local XML import, not automatic synchronization.
 - Public GitHub project directory with a saved fallback.
 - Public Discord presence through Lanyard.
 - Responsive layout, keyboard controls, and reduced-motion support.
@@ -22,9 +22,19 @@ python -m http.server 8080 --directory dist
 
 Open http://localhost:8080. Some public APIs may be unavailable or rate limited; the website retains its local content and project fallback.
 
+To validate the generic Worker and browser data models, run:
+
+```sh
+node scripts/build-worker.mjs
+node scripts/test.mjs
+node scripts/test-browser-models.mjs
+```
+
 ## Security and data
 
 The terminal navigates this website; it cannot execute operating-system commands. Imported library data stays in the visitor's browser. Never add API credentials, `.env` files, private server configuration, backups, or user data to this repository. Public API calls do not require private credentials.
+
+Local XML imports take precedence over public lists and can be cancelled without replacing saved data. When Jikan is unavailable, title and progress details from a standard MAL export are retained without a cover. Clearing imports returns to the public AniList list. Public integrations are requested when their page is opened; Discord presence refreshes while the page is visible.
 
 `dist/_headers` contains security headers for compatible static hosts. The HTML also includes a content security policy. A different host must configure equivalent response headers itself.
 

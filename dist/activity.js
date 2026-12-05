@@ -1,4 +1,6 @@
-import {summarize} from './activity-data.mjs';
+import {githubRows as api, publicRepositories} from './public-api.mjs?v=20261205';
+import {parseRoute} from './navigation.mjs?v=20261205';
+import {summarize} from './activity-data.mjs?v=20261205';
 const root = document.querySelector('#github-activity');
 const $ = selector => root.querySelector(selector);
 const owner = 'chunma-san';
@@ -46,19 +48,13 @@ function render(data, label) {
   }
   $('#activity-status').textContent='Updated '+new Date(data.fetchedAt).toLocaleString()+'. GitHub may delay events. Timeline: up to 300 events / 30 days; displayed totals may be incomplete. Generated profile/catalog pushes excluded. Contributor counts are all-time across owned public non-fork projects, excluding the profile.';
 }
-async function api(path) {
-  const response=await fetch('https://api.github.com'+path,{credentials:'omit',signal:AbortSignal.timeout(12000)});
-  if(!response.ok)throw Error('GitHub temporarily unavailable');
-  if(response.status===204)return [];
-  const data=await response.json();if(!Array.isArray(data))throw Error('Unexpected GitHub response');return data;
-}
 async function load() {
   let fallback=null;
   try{const saved=JSON.parse(localStorage.getItem(cacheKey));if(saved?.events&&Number.isFinite(saved.fetchedAt)&&Date.now()-saved.fetchedAt<86400000){fallback=saved;render(saved,'cached GitHub data');if(Date.now()-saved.fetchedAt<900000)return;}}catch{}
   if(!fallback)try{const response=await fetch('activity.json');if(response.ok){fallback=await response.json();render(fallback,'saved GitHub snapshot');}}catch{}
   try{
     const events=[];for(let page=1;page<=3;page++){const rows=await api('/users/'+owner+'/events/public?per_page=100&page='+page);events.push(...rows);if(rows.length<100)break;}
-    const repos=[];for(let page=1;page<=10;page++){const rows=await api('/users/'+owner+'/repos?type=owner&per_page=100&page='+page);repos.push(...rows.filter(r=>!r.private&&r.owner?.login?.toLowerCase()===owner));if(rows.length<100)break;}
+    const repos=await publicRepositories();
     let contributors=null;
     try{
       const totals=new Map();
@@ -75,4 +71,7 @@ async function load() {
     const data={events,repositories:repos.length,contributors,fetchedAt:Date.now()};render(data,'live GitHub data');try{localStorage.setItem(cacheKey,JSON.stringify(data));}catch{}
   }catch{if(fallback)$('#activity-status').append(' Live refresh unavailable; showing the dated snapshot.');else $('#activity-status').textContent='GitHub activity is temporarily unavailable. Open my GitHub profile to see the latest activity.';}
 }
-load();
+let started=false;
+function openActivity(page){if(page==='github-activity'&&!started){started=true;void load();}}
+document.addEventListener('archive-route',event=>openActivity(event.detail.page));
+openActivity(parseRoute(location.hash).page);

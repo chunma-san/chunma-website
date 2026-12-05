@@ -4,7 +4,7 @@ const input = document.querySelector('#terminal-input');
 const output = document.querySelector('#terminal-output');
 const history = [];
 let cursor = 0;
-const sections = { home: 'home', library: 'library', projects: 'projects', terminal: 'terminal', activity: 'github-activity' };
+const sections = { home: 'home', library: 'novels', projects: 'projects', terminal: 'terminal', activity: 'github-activity' };
 function line(text, type = '') {
   const p = document.createElement('p');
   p.textContent = text;
@@ -31,13 +31,13 @@ form.addEventListener('submit', event => {
     line('Chunma / Fang Yuan\nGreat Love Immortal Venerable.\nStories, code, self-hosted tools, and useful little experiments.\nEvery story leaves a trace. Every project starts with curiosity.');
   } else if (['anime', 'manga', 'novel', 'novels'].includes(command)) {
     document.querySelector('[data-tab="' + (command === 'novels' ? 'novel' : command) + '"]')?.click();
-    line('Opening ' + command + ' library…'); go('library');
+    line('Opening ' + command + ' library…'); go(command === 'novel' ? 'novels' : command);
   } else if (command === 'projects') {
     const search = document.querySelector('#project-search');
     search.value = args.join(' '); search.dispatchEvent(new Event('input', { bubbles: true }));
     line(args.length ? 'Searching public projects: ' + args.join(' ') : 'Opening public project directory…'); go('projects');
   } else if (command === 'links') {
-    line('GitHub       github.com/chunma-san\nDiscord      discord.com/users/891081797318897715\nMyAnimeList  myanimelist.net/profile/chu_n_ma\nAniList      anilist.co/user/chunma/\nClickable profile links are directly below this terminal.');
+    line('GitHub       github.com/chunma-san\nDiscord      discord.com/users/891081797318897715\nMyAnimeList  myanimelist.net/profile/chu_n_ma\nAniList      anilist.co/user/chunma/\nOpen the Connections page for clickable profile links.');
   } else if (command === 'status') {
     line('Discord: ' + document.querySelector('#discord-status').textContent + '\nPublic profile presence only; no private server information.');
   } else if (Object.hasOwn(sections, command)) {
